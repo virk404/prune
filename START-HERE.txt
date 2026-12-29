@@ -1,0 +1,93 @@
+PRUNE - clean up your digital life, privately.
+================================================
+
+Prune finds duplicate files, photo clutter, leaky documents and inbox noise on
+your own PC, gives you a 0-100 Digital Clutter Score, and lets you quarantine
+what you choose. Nothing is ever deleted. Nothing is uploaded.
+
+WHAT YOU NEED
+-------------
+- Windows 10 or 11
+- Python 3.10 or newer (https://www.python.org/downloads/ - tick "Add to PATH")
+
+No other packages are required. Two optional ones make Prune stronger:
+Pillow (photo duplicates + blur) and pypdf (PDF inspection + cleaned PDFs).
+
+
+STEP 1 - SET UP (optional, one time)
+------------------------------------
+Double-click:  Setup.cmd
+It checks Python and offers to install the optional packages.
+You can skip this and Prune still works.
+
+
+STEP 2 - OPEN PRUNE
+-------------------
+Double-click:  Prune.cmd
+Your browser opens http://127.0.0.1:8765 - the app only listens on your own PC.
+(If port 8765 is busy, Prune picks the next free port and opens that instead.)
+
+If Windows shows "Windows protected your PC" on the .cmd files: click
+"More info" -> "Run anyway". They are plain text files - open them in Notepad
+to see exactly what they do.
+
+In Prune:
+  1. Pick the folders to look at (Downloads, Desktop, Documents, Pictures or any
+     folder you add).
+  2. Pick what to check: Files, Photos, Leaky files, Inbox.
+  3. Press "Scan for clutter".
+  4. Review the findings. Tick what you want gone and press
+     "Quarantine selected" - or use "Quarantine safe wins" on the overview.
+  5. Not sure? Open "Quarantine" in the sidebar and press "Restore".
+     Or press "Undo" on the toast right after quarantining.
+
+
+WHERE DOES MY STUFF GO?
+-----------------------
+Nothing leaves your PC. Inside this folder Prune creates:
+
+  state\scans\        saved scan results (JSON)
+  state\quarantine\   items you moved, with a manifest.json per batch
+  state\cleaned\      cleaned copies of leaky files (originals are untouched)
+  state\thumbs\       cached thumbnails for the Photos tab
+
+Delete the whole state folder any time to forget every scan. Your files are
+not in there - except the batches you quarantined, so restore those first!
+
+
+PREFER THE TERMINAL?  (PruneCLI.cmd or "python prune.py ...")
+---------------------------------------------------------------
+  python prune.py scan "%USERPROFILE%\Downloads" "%USERPROFILE%\Desktop"
+  python prune.py scan C:\Users\you\Downloads --categories files,photos
+  python prune.py scans
+  python prune.py clean --safe                 (dry run: shows what would move)
+  python prune.py clean --safe --yes           (moves it into quarantine)
+  python prune.py undo last                    (puts it all back)
+  python prune.py report latest --out report.md
+  python prune.py scrub C:\path\to\letter.pdf  (saves a cleaned copy)
+
+  python prune.py --help  lists everything.
+
+
+MAILBOX CHECK (OPTIONAL, READ-ONLY)
+------------------------------------
+The Inbox check reads sender and header lines from a Gmail Takeout .mbox file,
+a single .eml file, or a folder of .eml files. Prune never signs in to your
+mailbox and never sends, deletes or unsubscribes - it only shows you who fills
+your inbox and which lists you can leave yourself.
+
+
+IS SOMETHING MISSING?
+---------------------
+Photos tab says "skipped" -> Pillow is not installed. Run Setup.cmd again and
+choose to install the optional packages.
+
+PDF files are listed but cannot be cleaned -> pypdf is not installed. Same fix.
+
+
+SAFETY IN ONE LINE
+------------------
+Prune never deletes a file. It moves what you pick into state\quarantine\ and
+keeps a receipt, so one click puts it back.
+
+License: MIT.  Code: https://github.com/virk404/prune

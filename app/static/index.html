@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Prune — clean up your digital life, privately. Find duplicate files, messy photos, leaky documents and inbox noise. 100% local, no uploads, no AI.">
+  <title>Prune — clean up your digital life, privately</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <noscript>
+    <div style="padding:32px;font-family:system-ui;color:#eef1f3;background:#0b0e11">
+      Prune needs JavaScript for its local interface. The CLI still works:
+      <code>python prune.py scan &lt;folder&gt;</code>
+    </div>
+  </noscript>
+  <script src="/icons.js"></script>
+  <script src="/core.js"></script>
+  <script src="/home.js"></script>
+  <script src="/scan-core.js"></script>
+  <script src="/views-files-photos.js"></script>
+  <script src="/views-leaks-inbox.js"></script>
+  <script src="/quarantine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
