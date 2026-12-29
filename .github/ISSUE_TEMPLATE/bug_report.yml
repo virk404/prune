@@ -1,0 +1,66 @@
+name: Bug report
+description: Something went wrong in Prune.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug.
+
+        **Please don't attach private documents, real mailbox exports or anything from your `state/` folder** — scan files record real names, paths and metadata values. A tiny synthetic sample or a screenshot from the demo PC (`python tools/make_demo.py`) is ideal.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running Prune?
+      options:
+        - Prune.exe (single-file release download)
+        - Source zip + Prune.cmd / Setup.cmd
+        - Source zip + PruneCLI.cmd (terminal)
+        - Git clone
+        - Built from source with tools/build_release.py
+        - Other (describe below)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Prune version
+      description: Output of `Prune.exe --version` or `python prune.py --version`.
+      placeholder: Prune 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version (source runs only)
+      placeholder: Python 3.11.9
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Optional packages installed (Pillow / pypdf), the file type involved, the exact error message, or attach a tiny synthetic sample.

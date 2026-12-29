@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest an improvement or a new check for Prune.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Prune stays deliberately small, local and safe. Good ideas keep the promises in [CONTRIBUTING.md](https://github.com/virk404/prune/blob/main/CONTRIBUTING.md): never delete user files, never overwrite originals, no runtime network calls, no new required dependencies, and every finding explained in plain language.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the clutter or workflow you are trying to handle.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Prune to do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Files check
+        - Photos check
+        - Leaky files check
+        - Inbox check
+        - Score
+        - Web interface
+        - CLI
+        - Windows launcher / packaging
+        - Docs
+        - Something new
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other tools or workarounds you tried.
+  - type: checkboxes
+    id: promises
+    attributes:
+      label: Prune's promises
+      options:
+        - label: This idea can work without uploading anything or calling the network at runtime.
+          required: true
+        - label: This idea can work without deleting user files or overwriting originals.
+          required: true

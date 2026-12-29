@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download the latest release
+    url: https://github.com/virk404/prune/releases/latest
+    about: Windows downloads (Prune.exe, prune-windows.zip) and SHA256SUMS.txt.
+  - name: Read the docs first
+    url: https://github.com/virk404/prune#readme
+    about: Quick start, FAQ, privacy, CLI and score explanations — many questions are answered there.

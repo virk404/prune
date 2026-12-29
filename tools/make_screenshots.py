@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Regenerate the README screenshots from a synthetic demo PC.
+"""Regenerate the README screenshots, share card, social preview and demo GIF.
 
     python tools/make_screenshots.py
 
-What it does, all inside ``<repo>/demo`` (gitignored — your real folders are never
-touched):
+What it does, using only the synthetic demo PC (everything stays gitignored):
 
-1. builds a realistic messy home folder (``demo/home``) with duplicate archives,
-   installers, synthetic photos, leaky documents and a Gmail-style ``.mbox``;
-2. runs a real scan into ``demo/state`` and saves the screenshots' flow: one leaky
-   file gets a cleaned copy, then a realistic batch is quarantined;
-3. serves the app on a free local port and lets headless Microsoft Edge (or Chrome)
-   write PNGs into ``docs/screenshots/``;
-4. if Node.js 22+ is installed, also renders the 1200x630 share card
-   (``docs/screenshots/share-card.png``) with ``tools/capture_share_card.js``.
+1. builds the synthetic messy home in ``%PUBLIC%\\PruneDemo`` and scans it into
+   ``demo/state``;
+2. serves the app on a free local port and lets headless Microsoft Edge (or Chrome)
+   capture the screenshots in ``docs/screenshots/``: first the pristine pages, then
+   the demo story (one cleaned copy + one quarantine batch);
+3. records ``docs/screenshots/demo.gif`` in a separate, throwaway state folder:
+   home -> Scan for clutter -> 85 (Digital hoarder) -> Quarantine safe wins ->
+   36 (Cluttered) -> Undo -> 85 again. Needs Node.js 22+; encoding uses ffmpeg when it
+   is on PATH and falls back to Pillow otherwise;
+4. renders the 1280x640 share card with ``tools/capture_share_card.js`` (Node.js 22+)
+   and copies it to ``docs/screenshots/social-preview.png`` for GitHub's social preview.
 
 Every name, company, e-mail and coordinate in the demo is made up.
 """
@@ -23,11 +25,13 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,6 +74,8 @@ AFTER = [
 ]
 
 QUARANTINE_KINDS = ("duplicate_file",)
+GIF_STATE = DEMO / "gif-state"
+GIF_FRAMES = DEMO / "gif-frames"
 
 
 def find_browser(explicit: str | None) -> str | None:
@@ -166,10 +172,86 @@ def capture(browser: str, url: str, out: Path, height: int, profile: Path) -> No
         print(f"  ! {out.name} was not written")
 
 
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _wait_health(port: int, timeout: float = 20.0) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=2) as res:
+                if res.status == 200:
+                    return True
+        except Exception:
+            time.sleep(0.2)
+    return False
+
+
+def capture_gif(browser: str, out: Path, frames_dir: Path, keep_frames: bool = False) -> bool:
+    """Record the scan -> quarantine -> undo flow in an isolated demo state folder."""
+    node = shutil.which("node")
+    helper = TOOLS / "capture_demo_gif.js"
+    if not node or not helper.is_file():
+        print("  (skipped demo.gif - needs Node.js 22+; run tools/capture_demo_gif.js manually)")
+        return False
+
+    if GIF_STATE.exists():
+        shutil.rmtree(GIF_STATE)
+    port = _free_port()
+    env = dict(os.environ)
+    env.update({
+        "PRUNE_STATE_DIR": str(GIF_STATE),
+        "PRUNE_DEMO_HOME": str(DEMO_HOME),
+        "PYTHONIOENCODING": "utf-8",
+        "BROWSER": browser,
+    })
+    # Separate server + fresh state: the GIF's scan, quarantine and undo never touch
+    # demo/state, so the screenshots keep telling their own story.
+    proc = subprocess.Popen(
+        [sys.executable, str(ROOT / "prune.py"), "serve", "--port", str(port), "--no-browser"],
+        cwd=str(ROOT), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        if not _wait_health(port):
+            print("  ! demo GIF server did not start")
+            return False
+        print("  recording demo.gif with a headless browser…")
+        result = subprocess.run(
+            [node, str(helper), f"http://127.0.0.1:{port}", str(frames_dir)],
+            cwd=str(ROOT), env=env, check=False,
+        )
+        if result.returncode != 0:
+            print("  ! demo GIF capture failed (see the message above)")
+            return False
+        import assemble_gif
+
+        info = assemble_gif.assemble(frames_dir, out)
+        print(
+            f"  wrote {out.name}  ({info['width']}x{info['height']}, {info['seconds']}s, "
+            f"{info['frames']} frames, {info['bytes'] / (1024 * 1024):.2f} MB, {info['encoder']})"
+        )
+        print(f"  GIF story: scan {info['scores'].get('scan')} -> quarantine {info['scores'].get('quarantined')} -> undo {info['scores'].get('restored')}")
+        return True
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=6)
+        except Exception:
+            proc.kill()
+        shutil.rmtree(GIF_STATE, ignore_errors=True)
+        if not keep_frames:
+            shutil.rmtree(frames_dir, ignore_errors=True)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--browser", default=None, help="path to msedge.exe / chrome.exe")
     parser.add_argument("--skip-share-card", action="store_true", help="do not try to render share-card.png")
+    parser.add_argument("--skip-gif", action="store_true", help="do not record docs/screenshots/demo.gif")
+    parser.add_argument("--keep-frames", action="store_true", help="keep the raw GIF frames in demo/gif-frames")
     args = parser.parse_args(argv)
 
     browser = find_browser(args.browser)
@@ -194,6 +276,9 @@ def main(argv=None) -> int:
         for name, route, height in PRISTINE:
             capture(browser, base + route.format(sid=scan_id), OUT_DIR / name, height, profile)
 
+        if not args.skip_gif:
+            capture_gif(browser, OUT_DIR / "demo.gif", GIF_FRAMES, keep_frames=args.keep_frames)
+
         apply_story(scan_id)
 
         for name, route, height in AFTER:
@@ -204,7 +289,10 @@ def main(argv=None) -> int:
             helper = TOOLS / "capture_share_card.js"
             if node and helper.is_file():
                 print("  rendering share card with headless browser…")
-                subprocess.run([node, str(helper), base, str(OUT_DIR / "share-card.png"), scan_id], check=False)
+                result = subprocess.run([node, str(helper), base, str(OUT_DIR / "share-card.png"), scan_id], check=False)
+                if result.returncode == 0 and (OUT_DIR / "share-card.png").is_file():
+                    shutil.copyfile(OUT_DIR / "share-card.png", OUT_DIR / "social-preview.png")
+                    print("  wrote social-preview.png  (same 1280x640 card, ready for GitHub's social preview)")
             else:
                 print("  (skipped share-card.png — needs Node.js 22+; run tools/capture_share_card.js manually)")
     finally:
@@ -213,9 +301,10 @@ def main(argv=None) -> int:
         time.sleep(0.3)
         shutil.rmtree(profile, ignore_errors=True)
 
-    print(f"Done. Screenshots are in {OUT_DIR}")
+    print(f"Done. Images are in {OUT_DIR}")
     print("Note: dashboard.png / files.png / photos.png / inbox.png show the scan before any action;")
     print("      leaks.png, quarantine.png, dashboard-after.png and home-after.png show it after.")
+    print("      demo.gif is recorded separately (scan -> safe wins -> undo) and ends where it started.")
     return 0
 
 

@@ -1,4 +1,22 @@
 @echo off
+rem ============================================================================
+rem  Prune - Setup.cmd  (optional, run once)
+rem
+rem  What this file does:
+rem    1. Checks that Python 3.10 or newer is installed.
+rem    2. Offers to install two optional packages from PyPI with pip:
+rem         Pillow  - photo duplicates and blur detection
+rem         pypdf   - full PDF inspection and cleaned PDF copies
+rem    3. Tells you whether Pillow and pypdf are ready.
+rem
+rem  It is a plain text file - open it in Notepad to read every line.
+rem  Nothing is installed without asking, and Prune works without the optional
+rem  packages. If Windows shows "Windows protected your PC" for this file,
+rem  choose "More info" -> "Run anyway" (or skip it and just run Prune.cmd).
+rem
+rem  Do NOT run this for the single-file Prune.exe download - it already
+rem  includes Python, Pillow and pypdf.
+rem ============================================================================
 setlocal
 cd /d "%~dp0"
 echo.

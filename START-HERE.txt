@@ -3,19 +3,55 @@ PRUNE - clean up your digital life, privately.
 
 Prune finds duplicate files, photo clutter, leaky documents and inbox noise on
 your own PC, gives you a 0-100 Digital Clutter Score, and lets you quarantine
-what you choose. Nothing is ever deleted. Nothing is uploaded.
-
-WHAT YOU NEED
--------------
-- Windows 10 or 11
-- Python 3.10 or newer (https://www.python.org/downloads/ - tick "Add to PATH")
-
-No other packages are required. Two optional ones make Prune stronger:
-Pillow (photo duplicates + blur) and pypdf (PDF inspection + cleaned PDFs).
+what you choose. Nothing is ever deleted. Nothing is uploaded. No account, no
+cloud, no AI, no telemetry.
 
 
-STEP 1 - SET UP (optional, one time)
-------------------------------------
+WHICH DOWNLOAD DO I WANT?
+-------------------------
+Two ways to run the same Prune 0.1.0, both on
+https://github.com/virk404/prune/releases/latest
+
+1) Prune.exe - the easiest way
+   One file. No Python needed; Python, Pillow and pypdf are inside.
+   Double-click Prune.exe, your browser opens Prune, done.
+   Prune keeps its data in a "state" folder next to Prune.exe. You can move
+   the exe anywhere; the state folder follows it.
+
+2) prune-windows.zip - the source way
+   Needs Windows 10 or 11 and Python 3.10 or newer
+   (https://www.python.org/downloads/ - tick "Add Python to PATH").
+   Unzip it, then follow STEP 1 and STEP 2 below.
+   No other packages are required. Two optional ones make Prune stronger:
+   Pillow (photo duplicates + blur) and pypdf (PDF inspection + cleaned PDFs).
+
+
+WINDOWS SAYS "WINDOWS PROTECTED YOUR PC"?  (SmartScreen)
+---------------------------------------------------------
+That warning appears for apps that are not code-signed and that Windows has
+not seen many times before. Prune is not code-signed (a certificate costs money
+every year), so the warning is expected. If you downloaded the file from the
+releases page above:
+
+   1. Click "More info" (the small underlined link in the dialog).
+   2. Click the "Run anyway" button that appears.
+
+The same warning can appear for the .cmd files in the zip:
+   Setup.cmd  Prune.cmd  PruneCLI.cmd
+They are plain text batch files. Right-click one and choose "Edit" (or open it
+in Notepad) to read every line before running it.
+
+Prefer not to trust a binary? Use prune-windows.zip and run from source, or
+build Prune.exe yourself (needs Python + PyInstaller):
+   pip install -r requirements-optional.txt pyinstaller
+   python tools/build_release.py
+
+Check a download against SHA256SUMS.txt from the release page (PowerShell):
+   Get-FileHash .\Prune.exe -Algorithm SHA256
+
+
+STEP 1 - SET UP  (source zip only; optional, one time)
+------------------------------------------------------
 Double-click:  Setup.cmd
 It checks Python and offers to install the optional packages.
 You can skip this and Prune still works.
@@ -23,13 +59,13 @@ You can skip this and Prune still works.
 
 STEP 2 - OPEN PRUNE
 -------------------
-Double-click:  Prune.cmd
+Prune.exe:        double-click Prune.exe
+Source zip:       double-click Prune.cmd
+
 Your browser opens http://127.0.0.1:8765 - the app only listens on your own PC.
 (If port 8765 is busy, Prune picks the next free port and opens that instead.)
-
-If Windows shows "Windows protected your PC" on the .cmd files: click
-"More info" -> "Run anyway". They are plain text files - open them in Notepad
-to see exactly what they do.
+Leave the black console window open while you use Prune; close it or press
+Ctrl+C in it to stop the app.
 
 In Prune:
   1. Pick the folders to look at (Downloads, Desktop, Documents, Pictures or any
@@ -44,29 +80,36 @@ In Prune:
 
 WHERE DOES MY STUFF GO?
 -----------------------
-Nothing leaves your PC. Inside this folder Prune creates:
+Nothing leaves your PC. Next to Prune.exe (or next to prune.py in the source
+zip) Prune creates:
 
   state\scans\        saved scan results (JSON)
   state\quarantine\   items you moved, with a manifest.json per batch
   state\cleaned\      cleaned copies of leaky files (originals are untouched)
   state\thumbs\       cached thumbnails for the Photos tab
 
-Delete the whole state folder any time to forget every scan. Your files are
-not in there - except the batches you quarantined, so restore those first!
+Deleting state\scans and state\thumbs forgets past scans. Your files are not
+there - except the batches you quarantined, so restore those first! Deleting
+the whole state folder is only safe once you no longer need anything inside
+state\quarantine.
+Set the PRUNE_STATE_DIR environment variable to keep state somewhere else.
 
 
-PREFER THE TERMINAL?  (PruneCLI.cmd or "python prune.py ...")
----------------------------------------------------------------
-  python prune.py scan "%USERPROFILE%\Downloads" "%USERPROFILE%\Desktop"
-  python prune.py scan C:\Users\you\Downloads --categories files,photos
-  python prune.py scans
-  python prune.py clean --safe                 (dry run: shows what would move)
-  python prune.py clean --safe --yes           (moves it into quarantine)
-  python prune.py undo last                    (puts it all back)
-  python prune.py report latest --out report.md
-  python prune.py scrub C:\path\to\letter.pdf  (saves a cleaned copy)
+PREFER THE TERMINAL?  (PruneCLI.cmd, Prune.exe, or "python prune.py ...")
+--------------------------------------------------------------------------
+  PruneCLI.cmd scan "%USERPROFILE%\Downloads" "%USERPROFILE%\Desktop"
+  PruneCLI.cmd scan C:\Users\you\Downloads --categories files,photos
+  PruneCLI.cmd scans
+  PruneCLI.cmd clean --safe                 (dry run: shows what would move)
+  PruneCLI.cmd clean --safe --yes           (moves it into quarantine)
+  PruneCLI.cmd undo last                    (puts it all back)
+  PruneCLI.cmd report latest --out report.md
+  PruneCLI.cmd scrub C:\path\to\letter.pdf  (saves a cleaned copy)
 
-  python prune.py --help  lists everything.
+With the exe, use "Prune.exe" instead of "PruneCLI.cmd". With the source zip
+you can also run "python prune.py ...".
+
+  python prune.py --help   lists everything.
 
 
 MAILBOX CHECK (OPTIONAL, READ-ONLY)
@@ -74,15 +117,17 @@ MAILBOX CHECK (OPTIONAL, READ-ONLY)
 The Inbox check reads sender and header lines from a Gmail Takeout .mbox file,
 a single .eml file, or a folder of .eml files. Prune never signs in to your
 mailbox and never sends, deletes or unsubscribes - it only shows you who fills
-your inbox and which lists you can leave yourself.
+your inbox and which lists you can leave yourself. Unsubscribe links open in
+your own browser, and only when you click them.
 
 
 IS SOMETHING MISSING?
 ---------------------
-Photos tab says "skipped" -> Pillow is not installed. Run Setup.cmd again and
-choose to install the optional packages.
+Photos tab says "skipped" -> Pillow is not installed. With the source zip, run
+Setup.cmd again and choose to install the optional packages.
 
 PDF files are listed but cannot be cleaned -> pypdf is not installed. Same fix.
+Prune.exe already includes both.
 
 
 SAFETY IN ONE LINE
@@ -90,4 +135,4 @@ SAFETY IN ONE LINE
 Prune never deletes a file. It moves what you pick into state\quarantine\ and
 keeps a receipt, so one click puts it back.
 
-License: MIT.  Code: https://github.com/virk404/prune
+License: MIT.  Code and docs: https://github.com/virk404/prune

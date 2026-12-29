@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-/* Render Prune's share card (1200x630 PNG) from a running demo server.
+/* Render Prune's share card (1280x640 PNG) from a running demo server.
  *
  *   node tools/capture_share_card.js <baseUrl> <outPng> [scanId]
  *
- * Used by tools/make_screenshots.py. Needs Node.js 22+ (built-in WebSocket/fetch)
- * and Microsoft Edge or Google Chrome. No npm packages.
+ * Used by tools/make_screenshots.py, which saves it as docs/screenshots/share-card.png
+ * and copies the same 1280x640 image to docs/screenshots/social-preview.png for GitHub's
+ * social preview setting. Needs Node.js 22+ (built-in WebSocket/fetch) and Microsoft
+ * Edge or Google Chrome. No npm packages.
  */
 "use strict";
 
@@ -122,7 +124,7 @@ async function main() {
     if (!dataUrl) throw new Error("Share card canvas did not render");
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
     fs.writeFileSync(OUT, Buffer.from(dataUrl.split(",")[1], "base64"));
-    console.log("  shot share-card.png  (1200x630 canvas)");
+    console.log("  shot share-card.png  (1280x640 canvas)");
     ws.close();
   } finally {
     child.kill();

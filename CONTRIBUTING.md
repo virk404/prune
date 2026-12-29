@@ -25,12 +25,15 @@ These are the promises Prune makes to the people who run it. Please keep them:
 ```bat
 git clone https://github.com/virk404/prune.git
 cd prune
+python -m pip install -r requirements-optional.txt
 python -m unittest discover -s tests -v
 python prune.py --no-browser
 ```
 
-Python 3.10 or newer. Install `requirements-optional.txt` if you want to work on the
-photo checks or PDF cleaning (`pip install -r requirements-optional.txt`).
+Python 3.10 or newer. Pillow and pypdf are optional at runtime, but the test suite imports
+them (photo fixtures and PDF checks), so install `requirements-optional.txt` before running
+the tests. `docs/DEVELOPING.md` covers the demo tools, the screenshot/GIF pipeline and the
+release build in detail.
 
 ## Where things live
 
@@ -43,8 +46,11 @@ photo checks or PDF cleaning (`pip install -r requirements-optional.txt`).
 | `lib/scanners/` | One module per check plus the `run_scan` orchestrator |
 | `lib/score.py`, `lib/recount.py` | Score model and live re-counting after actions |
 | `lib/actions/` | Quarantine, restore, cleaning, Markdown report |
+| `lib/store.py` | State folder layout, scan persistence, formatting helpers |
 | `tests/` | `unittest` suite and synthetic fixture builders |
-| `tools/` | Demo-PC generator and screenshot helper |
+| `tools/` | Demo-PC generator, screenshot/GIF capture, share card, release builder |
+| `docs/` | Score, CLI, privacy, FAQ, per-check deep dive and developer notes |
+| `.github/` | CI workflow and issue templates |
 
 ## Adding a check or an item type
 
@@ -61,15 +67,26 @@ photo checks or PDF cleaning (`pip install -r requirements-optional.txt`).
 ## Pull requests
 
 - Keep commits focused and describe *why* in the message.
-- Run `python -m unittest discover -s tests` and `node --check app/static/*.js`-style
-  syntax checks before opening a PR.
+- Run the tests and a syntax check on the browser scripts before opening a PR:
+
+  ```bat
+  python -m unittest discover -s tests -v
+  ```
+
+  ```powershell
+  Get-ChildItem app/static/*.js | ForEach-Object { node --check $_.FullName }
+  ```
+
+- CI runs both on Windows with Python 3.10 and 3.12 (`.github/workflows/ci.yml`). The
+  README badge reflects the `main` branch.
 - UI changes: include a screenshot captured from a demo folder (`python tools\make_demo.py`),
   never from your real Downloads folder.
 - Never include personal data, real mailbox exports or `state/` contents in a PR.
 
 ## Reporting bugs
 
-Open an issue with: what you expected, what happened, your Windows version and Python
-version, and the smallest folder layout that reproduces it. If the bug involves a file
-format (PDF, DOCX, JPEG…), a tiny synthetic sample is ideal. Please do not attach
-private documents.
+Use the issue templates (Bug report / Feature request). For a bug, include what you expected,
+what happened, your Prune version (`Prune.exe --version` or `python prune.py --version`),
+your Windows version and — for source runs — your Python version, plus the smallest folder
+layout that reproduces it. A tiny synthetic sample is ideal for file-format bugs (PDF, DOCX,
+JPEG…). Please do not attach private documents, real mailbox exports or your `state/` folder.

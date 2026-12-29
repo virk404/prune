@@ -1,34 +1,82 @@
 # Prune
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Platform: Windows](https://img.shields.io/badge/platform-Windows-0b7ad4)
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
-![Local only](https://img.shields.io/badge/local--first-100%25-2ea043)
-
 **Clean up your digital life. Privately.**
 
-Prune scans the folders you choose — Downloads, Desktop, Documents, Pictures, any folder —
-and finds the clutter you keep meaning to deal with: duplicate files, old installers, empty
-folders, look-alike and blurry photos, documents that leak your name or location, and inbox
-noise. It turns all of that into one honest **Digital Clutter Score**, then lets you
-**quarantine** what you pick. Nothing is deleted. Everything can be put back in one click.
+[![CI](https://github.com/virk404/prune/actions/workflows/ci.yml/badge.svg)](https://github.com/virk404/prune/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/virk404/prune?label=release&color=2ea043)](https://github.com/virk404/prune/releases/latest)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows-0b7ad4)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Local only](https://img.shields.io/badge/local--first-100%25-2ea043)
 
-Runs 100% on your PC. No account, no cloud, no AI, no uploads, no telemetry. The backend is
-Python standard library, the interface is plain HTML/CSS/JS served from `127.0.0.1`, and
-there is no build step.
+[![Download Prune for Windows](https://img.shields.io/badge/Download%20for%20Windows-v0.1.0%20%C2%B7%20Prune.exe-2ea043?style=for-the-badge)](https://github.com/virk404/prune/releases/latest)
 
-[**Quick start**](#quick-start) · [Screenshots](#screenshots) · [What Prune finds](#what-prune-finds) ·
-[CLI](#cli) · [FAQ](#faq) · [**Star the repo ⭐**](https://github.com/virk404/prune)
+Prune scans the folders you choose on your PC — Downloads, Desktop, Documents, Pictures, any
+folder — and finds the clutter you keep meaning to deal with: duplicate files, old installers,
+empty folders, look-alike and blurry photos, documents that leak your name or location, and
+inbox noise. It turns that into one honest **Digital Clutter Score** (0–100), then lets you
+**quarantine** what you pick. **Nothing is deleted. Everything can be put back in one click.**
+
+No cloud, no account, no AI, no uploads, no telemetry. The interface is served from
+`127.0.0.1`; the backend is Python standard library only.
+
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [Documentation](#documentation) ·
+[For developers](#for-developers) · [**Star the repo ⭐**](https://github.com/virk404/prune)
 
 ## Demo
 
-![Prune dashboard — Digital Clutter Score, reclaimable space and per-area breakdown](docs/screenshots/dashboard.png)
+![Prune demo — scan the synthetic demo PC, quarantine safe wins, undo](docs/screenshots/demo.gif)
 
-That is the synthetic demo PC from `tools/make_demo.py` (about 230 MB of made-up files and a
-50-message mock mailbox). It starts at **85/100 — Digital hoarder**. After cleaning one leaky
-document and quarantining six items, the same dashboard reads **46/100 — Cluttered** and the
-reclaimable number drops by 63 MB — because the score is re-counted from what is actually
-still active, not frozen at scan time.
+A real run on the synthetic demo PC (`tools/make_demo.py`; every name, file and coordinate in
+it is made up): pick folders → **Scan for clutter** → **85/100 · Digital hoarder**, 195 MB
+reclaimable → **Quarantine safe wins** (11 items) → **36/100 · Cluttered**, 157 MB →
+**Undo** → back to **85/100**, 195 MB. The score is re-counted from the active items after
+every action.
+
+> **What Prune is not.** It never deletes, shreds or overwrites files — quarantine is a move
+> with a manifest, and emptying it is left to you in Explorer. It does not edit Office files
+> in place (comments and tracked changes are flagged, not removed), does not read cloud-only
+> placeholders, archive contents or Outlook `.pst`/`.olm`, and is built for Windows (the Python
+> core is portable; the launchers and screenshots target Windows). The score is a weighted
+> average of the checks you ran, so compare scans that ran the same checks. And `Prune.exe`
+> is not code-signed, so SmartScreen warns on first run — [that's expected](#windows-smartscreen-explained).
+
+## Quick start
+
+**Option A — download `Prune.exe`** (recommended; nothing to install, no Python needed).
+
+1. Open the [latest release](https://github.com/virk404/prune/releases/latest) and download
+   **`Prune.exe`**. `state/` is created in the same folder as the exe.
+2. Double-click it. Windows may show a SmartScreen warning — see
+   [below](#windows-smartscreen-explained).
+3. Your browser opens Prune. Pick folders, press **Scan for clutter**, review the findings,
+   and quarantine what you want. Not sure? Press **Undo** on the toast, or **Restore** in
+   *Quarantine*.
+
+**Option B — run from source** (needs Windows 10/11 and
+[Python 3.10+](https://www.python.org/downloads/); tick *Add python.exe to PATH*).
+
+1. Download `prune-windows.zip` from the [latest release](https://github.com/virk404/prune/releases/latest)
+   and unzip it — or `git clone` it (see [For developers](#for-developers)).
+2. Double-click **`Setup.cmd`** once. It checks Python and offers to install the two optional
+   packages, Pillow (photos) and pypdf (PDF cleaning). Prune works without them.
+3. Double-click **`Prune.cmd`**. Your browser opens `http://127.0.0.1:8765`; if that port is
+   busy, Prune picks the next free one.
+
+Prefer the terminal? `PruneCLI.cmd scan "%USERPROFILE%\Downloads"`, `Prune.exe …` or
+`python prune.py …` — see [docs/CLI.md](docs/CLI.md). `START-HERE.txt` has the same steps in
+plain text. Verify downloads against `SHA256SUMS.txt` on the release page:
+`Get-FileHash .\Prune.exe -Algorithm SHA256`.
+
+### Windows SmartScreen, explained
+
+`Prune.exe` is not code-signed — a code-signing certificate costs money every year — so
+Windows shows the standard "Windows protected your PC" warning for an unsigned app it has not
+seen before. If you downloaded it from the releases page, click **More info**, then **Run
+anyway**. The `.cmd` files in the source zip are plain text batch scripts and can trigger the
+same prompt: choose **More info → Run anyway**, or right-click → **Edit** to read every line
+in Notepad. You never have to run a binary: run from source, or build the exe yourself with
+`python tools/build_release.py` (needs `pip install pillow pypdf pyinstaller`).
 
 ## What Prune finds
 
@@ -41,272 +89,69 @@ still active, not frozen at scan time.
 
 Every finding carries a plain-language reason. Nothing is quarantined or pre-selected unless
 Prune is confident; fuzzy calls (near-duplicate photos, blurry photos, cleaned documents) are
-shown as suggestions or information only.
-
-### Files
-
-![Files tab — duplicate groups with keep/extras choice](docs/screenshots/files.png)
-
-Duplicate groups are expanded so you can see exactly which copy is kept (the oldest one) and
-which extras are ticked. You can swap the keeper or select extras by hand before quarantining.
-
-### Photos
-
-![Photos tab — photo groups with thumbnails and the kept shot marked](docs/screenshots/photos.png)
-
-Thumbnails are generated locally and cached in `state/thumbs/`. For each group Prune marks the
-keeper and explains why: sharpness first (shots within 8% of the top sharpness count as tied),
-then resolution, then file size, then age. Blurry photos are listed separately and never
-pre-selected.
-
-### Leaky files
-
-![Leaky files tab — findings and one cleaned copy](docs/screenshots/leaks.png)
-
-Prune shows the exact fields found in each file. **Clean** writes a stripped copy to
-`state/cleaned/` and leaves the original untouched. PDF comment annotations and attachments are
-removed from the cleaned copy; Office comments and tracked changes are only flagged (open the
-document in Office if you want to remove those).
-
-### Inbox
-
-![Inbox tab — sender stats, newsletter lists and unsubscribe links](docs/screenshots/inbox.png)
-
-Newsletter and bulk mail is detected from `List-Unsubscribe`, `List-Id` and `Precedence`
-headers. Unsubscribe links are opened by *you* in your own browser; Prune never clicks them.
-
-### Quarantine and undo
-
-![Quarantine view — a batch of moved items with restore buttons](docs/screenshots/quarantine.png)
-
-Quarantining moves items into `state/quarantine/<batch-id>/` and writes a `manifest.json` with
-the original location of every file. **Restore** puts them back (re-creating empty folders if
-needed) and makes them active again in the scan, so you can change your mind twice.
-
-### Share card
-
-<img src="docs/screenshots/share-card.png" alt="Prune share card — 1200x630 PNG with score, verdict and totals" width="720">
-
-The **Share result** button renders a 1200×630 PNG in your browser with only the score, verdict
-and totals — no file names, no paths, no preview — so it is safe to post.
-
-## Quick start
-
-**You need:** Windows 10/11 and [Python 3.10 or newer](https://www.python.org/downloads/)
-(tick *Add python.exe to PATH*). Nothing else is required.
-
-1. Download or clone this repo.
-2. Double-click **`Setup.cmd`** (optional, one time). It checks Python and offers to install
-   the two optional packages.
-3. Double-click **`Prune.cmd`**. Your browser opens `http://127.0.0.1:8765`.
-   If that port is busy Prune picks the next free one.
-
-If Windows SmartScreen warns about the `.cmd` files, choose **More info → Run anyway**. They
-are plain text files; open them in Notepad to see every line.
-
-Then in the app:
-
-1. Pick the folders to scan. Suggested folders are Downloads, Desktop, Documents and Pictures;
-   add any other folder by pasting its path and pressing **Add**, or with **Browse**. To run
-   the mail check, paste or pick a **Mailbox export** (`.mbox` / `.eml`).
-2. Turn checks on or off (Files, Photos, Leaky files, Inbox — all on by default).
-3. Press **Scan for clutter**.
-4. Review the findings. Tick what you want gone and press **Quarantine selected** — or use
-   **Quarantine safe wins** on the overview to take only the high-confidence items.
-5. Not sure about a batch? Press **Undo** on the toast, or open **Quarantine** in the sidebar
-   and press **Restore**.
-
-Prefer the terminal? `PruneCLI.cmd` or `python prune.py ...` — see [CLI](#cli).
-
-> Prefer reading first? `START-HERE.txt` has the same steps in plain text.
-
-## The score
-
-The Digital Clutter Score runs from **0 to 100**; higher means more clutter.
-
-| Score | Verdict |
-|---|---|
-| 0–14 | Spotless |
-| 15–34 | Tidy |
-| 35–54 | Cluttered |
-| 55–74 | Heavy clutter |
-| 75–100 | Digital hoarder |
-
-It is the weighted average of the checks you ran, so a scan with only Files selected is scored
-out of the Files points. Each area has a visible cap and a visible reason:
-
-| Area | Max points | Reaches the cap when |
-|---|---|---|
-| Duplicate files | 35 | 15% of scanned bytes are exact copies |
-| Large files | 10 | 40% of scanned bytes are files over 100 MB |
-| Old installers | 10 | 6 installers are older than 180 days |
-| Photo clutter | 20 | 25% of photo bytes are reclaimable (duplicates + blurry) |
-| Leaky documents | 10 | 10 files reveal personal or hidden details |
-| Inbox news noise | 15 | 60% of messages are newsletters or bulk mail |
-
-The dashboard lists every point earned next to its reason, and the score is **re-counted
-after every action**: quarantined items stop counting, restored items count again, and cleaned
-copies do not hide the original (it still leaks until you deal with it).
-
-## CLI
-
-```
-python prune.py                              open the local web app
-python prune.py scan <folder> ...            scan folders and save the result
-python prune.py scan <folder> --categories files,photos
-python prune.py scan --inbox "C:\path\mail.mbox" --categories inbox
-python prune.py scans                        list saved scans
-python prune.py report latest --out report.md
-python prune.py report latest --format json
-python prune.py clean --safe                 dry run: show which safe items would move
-python prune.py clean --safe --yes           move them into quarantine
-python prune.py clean --ids id1,id2 --yes    pick specific items
-python prune.py quarantine                   list quarantine batches
-python prune.py undo last                    restore the newest batch
-python prune.py scrub letter.pdf photo.jpg   save cleaned copies of leaky files
-python prune.py --port 8800 --no-browser     web app on another port, do not open a browser
-python prune.py --version
-```
-
-Useful flags: `scan --no-save` for a one-off look, `scan --json` for machine-readable output,
-`serve --port N` to run the web app explicitly. `clean` never moves anything without `--yes`.
-`scrub` writes cleaned copies into `state/cleaned/` as `<name>-cleaned.<ext>` and leaves the
-original untouched.
-
-## Where your data lives
-
-Everything Prune remembers is inside `state/` next to `prune.py` (override with the
-`PRUNE_STATE_DIR` environment variable):
-
-```
-state/
-  scans/        saved scan results (JSON, one per scan)
-  quarantine/   batches you moved, each with a manifest.json
-  cleaned/      cleaned copies of leaky files
-  thumbs/       cached thumbnails for the Photos tab
-```
-
-- Delete `state/scans` and `state/thumbs` any time to forget past scans.
-- Do **not** delete `state/quarantine` until you have restored what you want: that is where
-  the quarantined files live.
-- Scans record file names, paths and metadata values (author, GPS coordinates and similar)
-  because that is what the leak report is about. Treat `state/` as private to your PC.
-
-## Privacy and safety
-
-What Prune **never** does:
-
-- **Never deletes your files.** Quarantine is a move into `state/quarantine/` with a manifest;
-  restore is one click, per item or for the whole batch.
-- **Never overwrites an original.** Cleaned copies of leaky files go to `state/cleaned/`.
-- **Never touches your mailbox.** The inbox check only reads `.mbox` / `.eml` files you point
-  it at; it does not log in, send, delete or unsubscribe.
-- **Never calls the network.** No CDNs, no web fonts, no analytics, no update checks, no AI
-  APIs at runtime. The web server listens on `127.0.0.1` only and rejects other `Host` names.
-- **Never modifies folders you did not scan.** The shared walker skips `state/`, `.git/`,
-  `node_modules/` and similar system folders; shortcuts/symlinks are not followed.
-
-The only time Prune uses the internet is `Setup.cmd`, if you ask it to `pip install` the
-optional packages from PyPI.
-
-## Optional packages
-
-Core checks (files, metadata inspection without PDF parsing, inbox) need only Python.
-Two packages from `requirements-optional.txt` make the rest stronger:
-
-| Package | Unlocks | Without it |
-|---|---|---|
-| `Pillow` | Photo duplicates, blur detection, photo thumbnails | Photos tab says it is skipped |
-| `pypdf` | Full PDF inspection (Info, XMP, annotations, attachments) and cleaned PDF copies | PDFs still get a basic check, but cannot be cleaned |
-
-Install them with `Setup.cmd` or `pip install -r requirements-optional.txt`. Prune checks at
-runtime and tells you in the UI when something needs a missing package.
+shown as suggestions or information only. The full deep dive is in
+[docs/FEATURES.md](docs/FEATURES.md).
 
 ## Screenshots
 
 | | |
 |---|---|
-| ![Scan builder home](docs/screenshots/home.png) | ![Dashboard after quarantine](docs/screenshots/dashboard-after.png) |
-| Home — pick folders, checks, and an optional mailbox export | Dashboard after the batch — score 85 → 46, live totals |
+| ![Home](docs/screenshots/home.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| **Home** — pick folders, checks and an optional mailbox export | **Dashboard** — score, reclaimable space and per-area breakdown (before any action: 85) |
 | ![Files](docs/screenshots/files.png) | ![Photos](docs/screenshots/photos.png) |
-| Files — duplicates, large files, old installers, empty folders | Photos — groups with thumbnails, keeper marked |
-| ![Leaks](docs/screenshots/leaks.png) | ![Inbox](docs/screenshots/inbox.png) |
-| Leaky files — findings and cleaned copies | Inbox — senders, newsletters, quiet senders |
-| ![Quarantine](docs/screenshots/quarantine.png) | ![Home after](docs/screenshots/home-after.png) |
-| Quarantine — restore a whole batch or one item | Home after — the latest scan carries its live score |
+| **Files** — duplicate groups with keep/extras, large files, old installers, empty folders | **Photos** — groups with thumbnails, keeper marked |
+| ![Leaky files](docs/screenshots/leaks.png) | ![Inbox](docs/screenshots/inbox.png) |
+| **Leaky files** — findings and cleaned copies | **Inbox** — senders, newsletters, quiet senders |
+| ![Quarantine](docs/screenshots/quarantine.png) | ![Dashboard after](docs/screenshots/dashboard-after.png) |
+| **Quarantine** — restore a whole batch or one item | **Dashboard after** — one cleaned copy + one batch: 85 → 46, live totals |
+| ![Home after](docs/screenshots/home-after.png) | ![Share card](docs/screenshots/share-card.png) |
+| **Home after** — the latest scan carries its live score | **Share card** — 1280×640 PNG with score, verdict and totals only |
 
-Every screenshot comes from the synthetic demo PC (`python tools/make_screenshots.py`); all
-names, companies, addresses and coordinates in it are invented.
+Every image comes from the synthetic demo PC (`python tools/make_screenshots.py`); all names,
+companies, addresses and coordinates in it are invented.
 
-## Tests and development
+## Privacy in one line
 
-```
-python -m unittest discover -s tests -v
-```
+**Nothing leaves your PC.** No CDNs, no web fonts, no analytics, no update checks, no AI APIs;
+the web server listens on `127.0.0.1` only and rejects other `Host` names. Scans, quarantined
+files and cleaned copies live in `state/` next to `Prune.exe` (or `prune.py`, or
+`PRUNE_STATE_DIR`). Prune never deletes a file, never overwrites an original, and never signs
+in to your mailbox. The only optional network use is `Setup.cmd` installing Pillow and pypdf
+from PyPI — and `Prune.exe` already includes both. Details: [docs/PRIVACY.md](docs/PRIVACY.md).
 
-15 `unittest` tests build throwaway fixture folders (duplicates, large files, synthetic
-photos, leaky PDF/DOCX/XLSX/JPEG/PNG, a mock `.mbox`) and cover scanning, scoring, the live
-re-count after quarantine/restore, undo semantics, cross-category dedupe, cleaning
-idempotency, reports and the HTTP API. No third-party test runner is needed.
+## Documentation
 
-Developer tools:
-
-| Command | What it does |
+| Page | What is inside |
 |---|---|
-| `python tools/make_demo.py --force --scan` | Build a synthetic messy PC under `%PUBLIC%\PruneDemo` (safe to delete) and scan it into `demo/state` |
-| `python tools/make_screenshots.py` | Rebuild the demo, apply the demo story (one clean + one quarantine batch) and re-capture `docs/screenshots/` with headless Edge/Chrome |
-| `node tools/capture_share_card.js <url> <out.png>` | Render just the share card (Node 22+) |
+| [docs/SCORE.md](docs/SCORE.md) | Formula, verdict bands, worked example and how the live re-count works |
+| [docs/CLI.md](docs/CLI.md) | Every command, flag and exit code |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | What Prune never does, where `state/` lives, how to remove it completely |
+| [docs/FAQ.md](docs/FAQ.md) | Download choices, SmartScreen, troubleshooting and the full limits list |
+| [docs/FEATURES.md](docs/FEATURES.md) | What each check reads, what a cleaned copy removes, quarantine and the share card |
+| [docs/DEVELOPING.md](docs/DEVELOPING.md) | Tests, CI, demo/screenshot/GIF tools and the release build |
 
-Both tools keep everything inside `demo/` (gitignored) and `%PUBLIC%\PruneDemo`, never your
-real folders. Set `PRUNE_STATE_DIR` to put runtime state somewhere else.
+## For developers
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the code map and the rules a pull request must keep.
+```bat
+git clone https://github.com/virk404/prune.git
+cd prune
+python -m pip install -r requirements-optional.txt
+python -m unittest discover -s tests -v
+python prune.py --no-browser
+```
 
-## Limits
+- **Tests:** 15 `unittest` tests over synthetic fixtures — scanning, scoring, live re-counting
+  after quarantine/restore, undo, cleaning, reports and the HTTP API. CI (GitHub Actions,
+  Windows, Python 3.10 and 3.12) runs the suite and `node --check` on `app/static/*.js` for
+  every push and pull request.
+- **Tools:** `tools/make_demo.py` builds the synthetic demo PC; `tools/make_screenshots.py`
+  regenerates every image in `docs/screenshots/`, including `demo.gif` and the 1280×640
+  `social-preview.png`; `tools/build_release.py` builds `Prune.exe`, `prune-windows.zip` and
+  `SHA256SUMS.txt`. See [docs/DEVELOPING.md](docs/DEVELOPING.md).
+- **Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) first. The promises at the top —
+  never delete user files, never overwrite originals, no runtime network calls, no new
+  required dependencies, explain every finding — are the review checklist.
+- **License:** MIT ([LICENSE](LICENSE)); third-party credits in [CREDITS.md](CREDITS.md).
 
-Prune is deliberately small. It does not:
-
-- shred, delete or overwrite anything — emptying the quarantine is left to you in Explorer;
-- edit Office files in place (Word comments and tracked changes are flagged, not removed);
-- scan iCloud/Google Drive cloud-only placeholders, network shares or inside archives
-  (`.zip`, `.7z`, `.rar`);
-- read Outlook `.pst`/`.olm` mailboxes — export to `.mbox` / `.eml` first;
-- run on macOS or Linux as a first-class target (the Python core is portable; the `.cmd`
-  launchers and screenshots target Windows).
-
-## FAQ
-
-**Is my data uploaded anywhere?**
-No. There is no server but the one on your own machine, and it only answers on `127.0.0.1`.
-
-**Does it use AI?**
-No. Every check is a deterministic rule or hash you can read in `lib/scanners/`.
-
-**What happens if I quarantine something I need?**
-Open **Quarantine** in the sidebar and press **Restore** (or `python prune.py undo last`). The
-file returns to its original folder and becomes active in the scan again.
-
-**Why does the score change after I quarantine something?**
-Because it is recomputed from the active items after every action. Quarantining clutter lowers
-the score; restoring it raises the score back.
-
-**Can I scan more than one folder?**
-Yes — add as many as you like, or pass several to `python prune.py scan`. Folders that overlap
-are merged so nothing is scanned twice.
-
-**A scan is slow or stops early.**
-Prune caps very large libraries (for example 200,000 files walked and 4,000 photos analysed
-per scan). Scan the folders that matter most, or use `--categories` to skip a check.
-
-**Photos tab says "skipped".**
-Install Pillow: run `Setup.cmd` and accept the optional packages, or
-`pip install -r requirements-optional.txt`.
-
-**How do I remove Prune completely?**
-Restore any quarantine batches you still want (or copy the files out of
-`state/quarantine/`), then delete the Prune folder. Nothing is installed elsewhere and no
-registry keys or services are created.
-
-## License
-
-MIT — see [LICENSE](LICENSE). Third-party components are listed in [CREDITS.md](CREDITS.md).
+If Prune saved you some disk space or a messy afternoon, **star the repo** — it helps other
+people find it. Bug reports and real-world feedback are welcome through the issue templates.

@@ -425,7 +425,8 @@
   }
 
   function drawShareCard(scan) {
-    var W = 1200, H = 630;
+    // 1280x640: works as an in-app share image and as GitHub's 1280x640 social preview.
+    var W = 1280, H = 640, M = 64;
     var canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
@@ -441,19 +442,19 @@
     // background
     ctx.fillStyle = "#0b0f13";
     ctx.fillRect(0, 0, W, H);
-    var g1 = ctx.createRadialGradient(120, 0, 10, 120, 0, 620);
+    var g1 = ctx.createRadialGradient(130, 0, 10, 130, 0, 660);
     g1.addColorStop(0, "rgba(123,224,143,0.18)");
     g1.addColorStop(1, "rgba(123,224,143,0)");
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, W, H);
-    var g2 = ctx.createRadialGradient(1150, 620, 10, 1150, 620, 560);
+    var g2 = ctx.createRadialGradient(1230, 640, 10, 1230, 640, 600);
     g2.addColorStop(0, "rgba(107,184,255,0.11)");
     g2.addColorStop(1, "rgba(107,184,255,0)");
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, W, H);
 
     // brand
-    roundRect(ctx, 58, 42, 44, 44, 13);
+    roundRect(ctx, M, 42, 46, 46, 13);
     ctx.fillStyle = "rgba(123,224,143,0.14)";
     ctx.fill();
     ctx.strokeStyle = "rgba(123,224,143,0.32)";
@@ -461,39 +462,39 @@
     ctx.stroke();
     ctx.fillStyle = "#7be08f";
     ctx.beginPath();
-    ctx.moveTo(68, 75);
-    ctx.quadraticCurveTo(69, 55, 92, 52);
-    ctx.quadraticCurveTo(92, 74, 72, 76);
+    ctx.moveTo(M + 11, 76);
+    ctx.quadraticCurveTo(M + 12, 55, M + 35, 52);
+    ctx.quadraticCurveTo(M + 35, 75, M + 14, 77);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = "#0b0f13";
     ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(66, 79);
-    ctx.quadraticCurveTo(74, 68, 86, 60);
+    ctx.moveTo(M + 8, 80);
+    ctx.quadraticCurveTo(M + 16, 68, M + 28, 60);
     ctx.stroke();
     ctx.fillStyle = "#eef1f3";
-    ctx.font = "700 30px " + sans;
+    ctx.font = "700 31px " + sans;
     ctx.textBaseline = "middle";
-    ctx.fillText("Prune", 116, 62);
+    ctx.fillText("Prune", M + 60, 64);
     ctx.fillStyle = "#8f9aa5";
-    ctx.font = "600 15px " + sans;
+    ctx.font = "600 16px " + sans;
     ctx.textAlign = "right";
-    ctx.fillText("Clean up your digital life. Privately.", W - 58, 62);
+    ctx.fillText("Clean up your digital life. Privately.", W - M, 64);
     ctx.textAlign = "left";
 
     // divider
     ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(58, 108);
-    ctx.lineTo(W - 58, 108);
+    ctx.moveTo(M, 112);
+    ctx.lineTo(W - M, 112);
     ctx.stroke();
 
     // ring
-    var cx = 238, cy = 330, rad = 128;
-    ctx.lineWidth = 22;
+    var cx = 262, cy = 344, rad = 136;
+    ctx.lineWidth = 23;
     ctx.strokeStyle = "rgba(255,255,255,0.075)";
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
@@ -511,58 +512,58 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = color;
-    ctx.font = "700 108px " + mono;
+    ctx.font = "700 114px " + mono;
     ctx.fillText(String(value), cx, cy - 8);
     ctx.fillStyle = "#7b8792";
     ctx.font = "600 17px " + mono;
-    ctx.fillText("OUT OF 100", cx, cy + 62);
+    ctx.fillText("OUT OF 100", cx, cy + 66);
     ctx.fillStyle = "#a6b1bb";
     ctx.font = "600 21px " + sans;
-    ctx.fillText("Digital Clutter Score", cx, 512);
+    ctx.fillText("Digital Clutter Score", cx, 526);
     ctx.fillStyle = "#6f7a85";
     ctx.font = "500 15px " + sans;
-    ctx.fillText("Higher means more clutter", cx, 541);
+    ctx.fillText("Higher means more clutter", cx, 554);
     ctx.textAlign = "left";
 
     // right column
-    var x = 462;
+    var x = 486;
     ctx.fillStyle = "#7be08f";
     ctx.font = "700 16px " + sans;
     if ("letterSpacing" in ctx) ctx.letterSpacing = "3px";
-    ctx.fillText("MY DIGITAL CLUTTER SCORE", x, 152);
+    ctx.fillText("MY DIGITAL CLUTTER SCORE", x, 156);
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
     ctx.fillStyle = "#eef1f3";
-    ctx.font = "700 52px " + sans;
-    ctx.fillText(score.verdict || "", x, 210);
+    ctx.font = "700 56px " + sans;
+    ctx.fillText(score.verdict || "", x, 214);
     ctx.fillStyle = "#8f9aa5";
     ctx.font = "500 19px " + sans;
-    ctx.fillText("I scanned my folders locally — nothing was uploaded.", x, 254);
+    ctx.fillText("I scanned my folders locally — nothing was uploaded.", x, 260);
 
     ctx.strokeStyle = "rgba(255,255,255,0.07)";
     ctx.beginPath();
-    ctx.moveTo(x, 284);
-    ctx.lineTo(W - 58, 284);
+    ctx.moveTo(x, 290);
+    ctx.lineTo(W - M, 290);
     ctx.stroke();
 
     ctx.fillStyle = "#8f9aa5";
     ctx.font = "700 14px " + sans;
     if ("letterSpacing" in ctx) ctx.letterSpacing = "2.5px";
-    ctx.fillText("RECLAIMABLE SPACE", x, 314);
+    ctx.fillText("RECLAIMABLE SPACE", x, 326);
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
     ctx.fillStyle = "#7be08f";
-    ctx.font = "700 70px " + mono;
-    ctx.fillText(P.bytes(summary.reclaimable_bytes || 0), x - 3, 372);
+    ctx.font = "700 74px " + mono;
+    ctx.fillText(P.bytes(summary.reclaimable_bytes || 0), x - 3, 388);
 
     ctx.fillStyle = "#8f9aa5";
     ctx.font = "700 13px " + sans;
     if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
-    ctx.fillText("ITEMS TO REVIEW", x, 432);
-    ctx.fillText("FILES SCANNED", x + 250, 432);
+    ctx.fillText("ITEMS TO REVIEW", x, 448);
+    ctx.fillText("FILES SCANNED", x + 260, 448);
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
     ctx.fillStyle = "#eef1f3";
-    ctx.font = "700 34px " + mono;
-    ctx.fillText(P.count(summary.reclaimable_count || 0), x, 472);
-    ctx.fillText(P.count(summary.total_files || 0), x + 250, 472);
+    ctx.font = "700 36px " + mono;
+    ctx.fillText(P.count(summary.reclaimable_count || 0), x, 490);
+    ctx.fillText(P.count(summary.total_files || 0), x + 260, 490);
 
     // mini stats line
     var bits = [];
@@ -573,24 +574,24 @@
     ctx.fillStyle = "#a6b1bb";
     ctx.font = "500 19px " + sans;
     var line = bits.join("  ·  ");
-    var maxW = W - 58 - x;
+    var maxW = W - M - x;
     while (ctx.measureText(line).width > maxW && line.length > 10) line = line.slice(0, -2);
     if (line !== bits.join("  ·  ")) line = line.replace(/[\s·]+$/, "") + "…";
-    ctx.fillText(line, x, 532);
+    ctx.fillText(line, x, 546);
 
     // footer
     ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.beginPath();
-    ctx.moveTo(58, 580);
-    ctx.lineTo(W - 58, 580);
+    ctx.moveTo(M, 586);
+    ctx.lineTo(W - M, 586);
     ctx.stroke();
     ctx.fillStyle = "#7be08f";
     ctx.font = "600 16px " + mono;
-    ctx.fillText("github.com/virk404/prune", 58, 604);
+    ctx.fillText("github.com/virk404/prune", M, 612);
     ctx.fillStyle = "#7b8792";
     ctx.font = "500 16px " + sans;
     ctx.textAlign = "right";
-    ctx.fillText("No uploads  ·  No AI  ·  No account", W - 58, 604);
+    ctx.fillText("No uploads  ·  No AI  ·  No account", W - M, 612);
     ctx.textAlign = "left";
     return canvas;
   }

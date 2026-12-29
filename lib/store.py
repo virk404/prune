@@ -11,6 +11,7 @@ import json
 import os
 import re
 import secrets
+import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -26,9 +27,16 @@ _SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 # --------------------------------------------------------------------------- state dirs
 
 
+def _app_root() -> Path:
+    """Folder that owns ``state/``: the repo folder, or the folder holding the frozen exe."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return REPO_ROOT
+
+
 def state_dir() -> Path:
     env = os.environ.get("PRUNE_STATE_DIR")
-    base = Path(env).expanduser() if env else REPO_ROOT / "state"
+    base = Path(env).expanduser() if env else _app_root() / "state"
     return base
 
 
